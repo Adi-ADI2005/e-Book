@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Books</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #0f172a;
+            color: white;
+        }
+
+        .book-card {
+            background: #1e293b;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: 0.3s ease;
+            height: 100%;
+        }
+
+        .book-card:hover {
+            transform: scale(1.03);
+        }
+
+        .book-image img {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+        }
+
+        .meta {
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+
+        .description {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-top: 10px;
+            height: 60px;
+            overflow: hidden;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .watch-btn {
+            flex: 1;
+            background: white;
+            color: black;
+            font-weight: 600;
+        }
+
+        .add-btn {
+            width: 50px;
+            background: #334155;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            transition: 0.3s ease;
+        }
+
+        .add-btn:hover {
+            background: #475569;
+        }
+
+        /* Green when added */
+        .added {
+            background: #16a34a !important;
+            color: white !important;
+        }
+
+        @media (max-width: 420px) {
+            .book-image img {
+                height: 220px;
+            }
+
+            .description {
+                height: auto;
+            }
+
+            .action-buttons {
+                flex-direction: row;
+            }
+
+            .add-btn {
+                width: 45px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Explore Books</h2>
+
+   <div style="display: none;">
+    {{ session.email }}
+</div>
+</div>
+
+    <div class="row">
+
+        {% for book in books %}
+
+        <div class="col-12 col-sm-6 col-lg-3 mb-4 d-flex">
+
+            <div class="book-card shadow w-100">
+
+                <!-- Cover -->
+                <div class="book-image">
+                    {% if book.cover_page %}
+                        <img src="{{ url_for('static', filename='uploads/covers/' + book.cover_page) }}">
+                    {% else %}
+                        <img src="{{ url_for('static', filename='default.jpg') }}">
+                    {% endif %}
+                </div>
+
+                <div class="p-3">
+
+    <span class="badge bg-primary mb-2 "  style="display: none";>
+        Book ID: {{ book.book_id }}
+    </span>
+
+    <h5 class="fw-bold">{{ book.book_name }}</h5>
+
+    <div class="meta">
+        {{ book.publish_year }} • {{ book.language }} • {{ book.category }}
+    </div>
+
+                    <!-- Buttons -->
+                    <div class="action-buttons">
+
+                        {% if book.pdf_path %}
+                        <a href="{{ url_for('read_book', book_id=book.book_id) }}" 
+                           class="btn watch-btn">
+                           <i class="bi bi-play-fill"></i> Read
+                        </a>
+                        {% endif %}
+
+                        <!-- WATCHLIST BUTTON -->
+                        <a href="{{ url_for('toggle_watchlist', book_id=book.book_id) }}"
+                           class="btn add-btn {% if book.book_id in watchlist_ids %}added{% endif %}">
+
+                            {% if book.book_id in watchlist_ids %}
+                                <i class="bi bi-check-lg"></i>
+                            {% else %}
+                                <i class="bi bi-plus-lg"></i>
+                            {% endif %}
+
+                        </a>
+
+                    </div>
+
+                    <div class="description">
+                        {{ book.description[:120] if book.description else "" }}...
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

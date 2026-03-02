@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Read Book</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<style>
+body{
+    margin:0;
+    background:#0f172a;
+    font-family:Arial;
+    color:white;
+}
+
+/* Page number indicator */
+.page-indicator{
+    position:fixed;
+    top:15px;
+    left:50%;
+    transform:translateX(-50%);
+    background:#1e293b;
+    padding:8px 18px;
+    border-radius:20px;
+    font-weight:600;
+    z-index:1000;
+}
+
+/* 🔊 Read button top-right */
+.read-btn{
+    position:fixed;
+    top:15px;
+    right:20px;
+    width:50px;
+    height:50px;
+    border-radius:50%;
+    border:none;
+    cursor:pointer;
+    background:#1e293b;
+    color:white;
+    font-size:22px;
+    z-index:1100;
+    box-shadow:0 5px 15px rgba(0,0,0,0.4);
+}
+
+.read-btn:hover{
+    background:#3b82f6;
+}
+
+/* Reader layout */
+.reader-wrapper{
+    display:flex;
+    justify-content:center;
+    padding:80px 0 40px 0;
+}
+
+.reader{
+    position:relative;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 20px 40px rgba(0,0,0,0.6);
+    width:90%;
+    max-width:900px;
+}
+
+.page{
+    position:relative;
+}
+
+canvas{
+    width:100%;
+}
+
+/* Bookmark ribbon */
+.bookmark-ribbon{
+    position:absolute;
+    top:0;
+    right:-35px;
+    width:35px;
+    height:120px;
+    background:#dc2626;
+    color:white;
+    font-weight:bold;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    writing-mode:vertical-rl;
+    text-orientation:mixed;
+    border-radius:5px 5px 0 0;
+    box-shadow:-4px 6px 15px rgba(0,0,0,0.4);
+    z-index:20;
+}
+
+.bookmark-ribbon::after{
+    content:"";
+    position:absolute;
+    bottom:-15px;
+    left:0;
+    border-left:17.5px solid transparent;
+    border-right:17.5px solid transparent;
+    border-top:15px solid #dc2626;
+}
+
+/* Bottom controls */
+.controls{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+.controls button{
+    width:50px;
+    height:50px;
+    border-radius:50%;
+    border:none;
+    cursor:pointer;
+    background:#1e293b;
+    color:white;
+    font-size:20px;
+}
+
+.controls button:hover{
+    background:#3b82f6;
+}
+</style>
+</head>
+<body>
+
+<input type="hidden" id="bookId" value="{{ book.book_id }}">
+<input type="hidden" id="savedPage" value="{{ start_page if start_page else '' }}">
+
+<div class="page-indicator" id="page-info">1 / 1</div>
+
+<!-- 🔊 Read Button -->
+<button class="read-btn" onclick="readPage()">🔊</button>
+
+<div class="reader-wrapper">
+    <div class="reader" id="pdf-viewer"></div>
+</div>
+
+<div class="controls">
+    <button onclick="prevPage()">⬅</button>
+    <button onclick="nextPage()">➡</button>
+    <button onclick="saveBookmark()">🔖</button>
+</div>
+
+<script>
+
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+const url = "{{ url_for('static', filename='uploads/pdfs/' + filename) }}";
+
+let pdfDoc = null;
+let pageNum = {{ start_page if start_page else 1 }};
+let totalPages = 0;
+let scale = 1.3;
+let bookmarkedPage = document.getElementById("savedPage").value || null;
+
+const pageInfo = document.getElementById("page-info");
+const bookId = document.getElementById("bookId").value;
+
+/* Load PDF */
+pdfjsLib.getDocument(url).promise.then(function(pdf){
+    pdfDoc = pdf;
+    totalPages = pdf.numPages;
+    renderPage(pageNum);
+});
+
+/* Render Page */
+function renderPage(num){
+    const viewer = document.getElementById("pdf-viewer");
+    viewer.innerHTML = "";
+
+    pdfDoc.getPage(num).then(function(page){
+        const viewport = page.getViewport({scale: scale});
+
+        const pageDiv = document.createElement("div");
+        pageDiv.className = "page";
+
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+
+        pageDiv.appendChild(canvas);
+        pageDiv.style.position = "relative";
+
+        if(bookmarkedPage && parseInt(bookmarkedPage) === num){
+            const ribbon = document.createElement("div");
+            ribbon.className = "bookmark-ribbon";
+            ribbon.innerHTML = "Page " + num;
+            pageDiv.appendChild(ribbon);
+        }
+
+        viewer.appendChild(pageDiv);
+
+        page.render({
+            canvasContext: ctx,
+            viewport: viewport
+        });
+
+        pageInfo.innerHTML = pageNum + " / " + totalPages;
+    });
+}
+
+/* Navigation */
+function nextPage(){
+    if(pageNum >= totalPages) return;
+    pageNum++;
+    renderPage(pageNum);
+}
+
+function prevPage(){
+    if(pageNum <= 1) return;
+    pageNum--;
+    renderPage(pageNum);
+}
+
+/* Save Bookmark */
+function saveBookmark(){
+    fetch("/bookmark", {
+        method: "POST",
+        headers: {"Content-Type":"application/x-www-form-urlencoded"},
+        body: `book_id=${bookId}&page_number=${pageNum}`
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.status === "success"){
+            bookmarkedPage = pageNum;
+            renderPage(pageNum);
+        }
+    });
+}
+
+/* 🔊 Read Page Using LLM */
+function readPage(){
+
+    if(!pdfDoc) return;
+
+    pdfDoc.getPage(pageNum).then(function(page){
+
+        page.getTextContent().then(function(textContent){
+
+            let pageText = textContent.items.map(item => item.str).join(" ");
+
+            fetch("/read_page", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    text: pageText
+                })
+            })
+            .then(response => response.blob())
+            .then(audioBlob => {
+
+                const audioUrl = URL.createObjectURL(audioBlob);
+                const audio = new Audio(audioUrl);
+                audio.play();
+
+            });
+
+        });
+
+    });
+}
+
+</script>
+
+</body>
+</html>

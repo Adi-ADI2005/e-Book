@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Dashboard</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+
+        /* ===== BODY BACKGROUND ===== */
+        body {
+            background: url("{{ url_for('static', filename='assets/admin.png') }}") no-repeat center center fixed;
+            background-size: cover;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar-custom {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            padding: 12px 20px;
+        }
+
+        .navbar-brand {
+            font-weight: 600;
+            font-size: 20px;
+        }
+
+        /* Center Welcome Text */
+        .welcome-center {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-weight: 600;
+            font-size: 18px;
+            white-space: nowrap;
+        }
+
+        /* ===== MAIN CONTENT CENTER ===== */
+        .main-content {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container-wrapper {
+            width: 100%;
+            max-width: 900px;
+        }
+
+        /* ===== GLASS CONTAINERS ===== */
+        .transparent-box {
+            background: rgba(0,0,0, 0.15);
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 30px;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .transparent-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.4);
+        }
+
+        /* ===== DROPDOWN ===== */
+        .dropdown-menu {
+            border-radius: 12px;
+            min-width: 230px;
+        }
+
+        /* ===== MOBILE MENU ===== */
+        #mobileMenu {
+            background: rgba(0, 0, 0, 0.85);
+        }
+
+        #mobileMenu .nav-link {
+            padding: 12px 0;
+            font-weight: 500;
+        }
+        .book-card {
+    background: #1f2a44;
+    border-radius: 15px;
+    overflow: hidden;
+    color: white;
+    transition: 0.3s;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+
+.book-card:hover {
+    transform: translateY(-5px);
+}
+
+.book-img {
+    width: 100%;
+    height: 300px;
+    object-fit: cover;
+}
+
+.book-body {
+    padding: 15px;
+}
+.description {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-top: 10px;
+            height: 60px;
+            overflow: hidden;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 420px) {
+            .welcome-center {
+                font-size: 16px;
+            }
+
+            .transparent-box {
+                padding: 25px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom position-relative">
+
+    <!-- Mobile Left Menu Button -->
+    <button class="navbar-toggler border-0 d-lg-none"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#mobileMenu">
+        <i class="bi bi-list fs-3 text-white"></i>
+    </button>
+
+    <!-- Desktop Logo -->
+    <a class="navbar-brand d-none d-lg-block" href="#">📚 E-Book</a>
+
+    <!-- Center Welcome -->
+    <div class="welcome-center">
+        <h1>Welcome</h1>
+    </div>
+
+    <!-- Desktop Right Section -->
+    <div class="d-none d-lg-flex align-items-center ms-auto">
+
+        <a class="nav-link text-white me-3" href={{ url_for('books')}}>Book</a>
+        <a class="nav-link text-white me-3" href="{{ url_for('history')}}">History</a>
+
+        <div class="dropdown">
+            <a class="nav-link dropdown-toggle text-white"
+               href="#"
+               data-bs-toggle="dropdown">
+                <i class="bi bi-person-circle"></i>
+                {{ session.get('first_name') }} {{ session.get('last_name') }}
+            </a>
+
+            <ul class="dropdown-menu dropdown-menu-end shadow">
+                <li class="px-3 py-2">
+                    <strong>{{ session.get('first_name') }} {{ session.get('last_name') }}</strong>
+                </li>
+                <li class="px-3 pb-2 text-muted small">
+                    {{ session.get('email') }}
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a class="dropdown-item text-danger"
+                       href="{{ url_for('logout') }}">
+                        Logout
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Mobile Right User Dropdown -->
+    <div class="dropdown d-lg-none ms-auto">
+        <button class="btn text-white border-0"
+                type="button"
+                data-bs-toggle="dropdown">
+            <i class="bi bi-person-circle fs-4"></i>
+        </button>
+
+        <ul class="dropdown-menu dropdown-menu-end shadow">
+            <li class="px-3 py-2">
+                <strong>{{ session.get('first_name') }} {{ session.get('last_name') }}</strong>
+            </li>
+            <li class="px-3 pb-2 text-muted small">
+                {{ session.get('email') }}
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+                <a class="dropdown-item text-danger"
+                   href="{{ url_for('logout') }}">
+                    Logout
+                </a>
+            </li>
+        </ul>
+    </div>
+
+</nav>
+
+<!-- ========== MOBILE COLLAPSE MENU (Book + History Only) ========== -->
+<div class="collapse d-lg-none" id="mobileMenu">
+    <div class="p-3 text-white">
+        <a class="nav-link text-white" href={{ url_for('books')}}>Book</a>
+        <a class="nav-link text-white" href="{{ url_for('history')}}">History</a>
+    </div>
+</div>
+
+<!-- ================= CENTER CONTENT ================= -->
+<div class="main-content">
+
+    <div class="container-wrapper">
+
+        <!-- ================= TRENDING BOOKS ================= -->
+<!-- ================= TRENDING BOOKS ================= -->
+<div class="transparent-box">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="mb-0">🔥 Trending Books</h4>
+    </div>
+
+    <div class="row">
+        {% for book in trending_books %}
+        <div class="col-md-4 mb-4">
+            <div class="book-card">
+
+                <!-- Cover Image -->
+                <img src="{{ url_for('static', filename='uploads/covers/' + book.cover_page) }}"
+                     class="book-img">
+
+                <!-- Book Body -->
+                <div class="book-body">
+
+                    <!-- Title + Year + Language (Single Line) -->
+                    <div class="mb-2 d-flex flex-wrap align-items-center"
+                         style="font-size: 16px; font-weight: 600;">
+                        <span>{{ book.book_name }}</span>
+                        <span style="font-size: 14px;
+                                     font-weight: 400;
+                                     color: #cbd5e1;
+                                     margin-left: 6px;">
+                            • {{ book.publish_year }} • {{ book.language }}
+                        </span>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="description">
+                        {{ book.description[:120] if book.description else "" }}...
+                    </div>
+
+
+                    <!-- Buttons -->
+                    <div class="action-buttons">
+                        <a href="{{ url_for('read_book', book_id=book.book_id) }}"
+                           class="btn btn-light btn-sm">
+                            ▶ Read
+                        </a>
+
+                        {% if book.book_id in watchlist_ids %}
+                            <button class="btn btn-success btn-sm" disabled>✔</button>
+                        {% else %}
+                            <a href="{{ url_for('toggle_watchlist', book_id=book.book_id) }}"
+                               class="btn btn-primary btn-sm">
+                                ➕
+                            </a>
+                        {% endif %}
+                    </div>
+
+                </div> <!-- End book-body -->
+
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Center Explore Button -->
+    <div class="text-center mt-3">
+        <a href="{{ url_for('books') }}"
+           class="btn btn-success d-inline-flex align-items-center gap-2"
+           style="padding: 6px 18px;
+                  font-weight: 500;
+                  border-radius: 30px;">
+            Explore More ➡
+        </a>
+    </div>
+
+</div>
+        <!-- ================= MY WATCHLIST ================= -->
+<div class="transparent-box">
+    <h4 class="mb-4 text-start">📚 My Watchlist</h4>
+
+    <div class="row">
+        {% for book in watchlist_books %}
+        <div class="col-md-4 mb-4">
+            <div class="book-card">
+
+                <img src="{{ url_for('static', filename='uploads/covers/' + book.cover_page) }}"
+     class="book-img">
+
+                <div class="book-body text-start">
+                    <h5 class="fw-bold">{{ book.book_name }}</h5>
+                    <small class="text-light">
+                        {{ book.year }} • {{ book.language }}
+                    </small>
+
+                    <div class="d-flex mt-3">
+                        <a href="{{ url_for('read_book', book_id=book.book_id) }}"
+                           class="btn btn-light flex-fill me-2">
+                            ▶ Read
+                        </a>
+
+                        <a href="{{ url_for('toggle_watchlist', book_id=book.book_id) }}"
+   class="btn btn-danger">
+    ✖
+</a>
+                    </div>
+
+                    <div class="description">
+                        {{ book.description[:120] if book.description else "" }}...
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="text-center mt-3">
+        <a href="{{ url_for('fav') }}"
+           class="btn btn-success d-inline-flex align-items-center gap-2"
+           style="padding: 6px 18px;
+                  font-weight: 500;
+                  border-radius: 30px;">
+            Explore More ➡
+        </a>
+    </div>
+</div>
+
+        <!-- ================= BOOKMARKED BOOKS ================= -->
+<div class="transparent-box">
+    <h4 class="mb-4 text-start">📚 History</h4>
+
+    <div class="row">
+        {% for bookmark in bookmarked_books %}
+        <div class="col-md-4 mb-4">
+            <div class="book-card">
+
+                <!-- Cover Image -->
+                <img src="{{ url_for('static', filename='uploads/covers/' + bookmark.cover_page) }}"
+                     class="book-img">
+
+                <!-- Book Body -->
+                <div class="book-body text-start">
+                    <h5 class="fw-bold">{{ bookmark.book_name }}</h5>
+                    <small class="text-light">
+                        {{ bookmark.publish_year }} • {{ bookmark.language }}
+                    </small>
+
+                    <!-- Pages Left -->
+                    <p class="mt-2 mb-2" style="color: #94a3b8; font-size: 14px;">
+                        Pages left: {{ bookmark.total_pages - bookmark.page_number }}
+                    </p>
+
+                    <!-- Read Button Only -->
+                    <a href="{{ url_for('read_book', book_id=bookmark.book_id) }}"
+                       class="btn btn-light w-100">
+                        ▶ Continue Reading
+                    </a>
+
+                    <!-- Description -->
+                    <div class="description mt-2">
+                        {{ bookmark.description[:120] if bookmark.description else "" }}...
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+<div class="text-center mt-3">
+        <a href="{{ url_for('panding') }}"
+           class="btn btn-success d-inline-flex align-items-center gap-2"
+           style="padding: 6px 18px;
+                  font-weight: 500;
+                  border-radius: 30px;">
+            Explore More ➡
+        </a>
+    </div>
+
+    </div>
+
+
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html> 
